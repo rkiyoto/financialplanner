@@ -11,7 +11,16 @@ const props = {
   nextClick: jest.fn(),
 };
 
-Date.now = jest.fn(() => 1633489186687); //05.10.2021
+// getDateFromNow uses new Date(), so we must use fake timers (not Date.now mock)
+// to make date-dependent assertions deterministic.
+beforeAll(() => {
+  jest.useFakeTimers("modern");
+  jest.setSystemTime(new Date(1633489186687)); // October 5, 2021
+});
+
+afterAll(() => {
+  jest.useRealTimers();
+});
 
 describe("<ReachDatePicker />", () => {
   it("must render correctly", () => {
@@ -58,5 +67,20 @@ describe("<ReachDatePicker />", () => {
     userEvent.click(screen.getByTestId(/picker-container/i));
     userEvent.keyboard("[ArrowRight]");
     expect(props.nextClick).toHaveBeenCalled();
+  });
+
+  it("must disable the previous button when current is 0", () => {
+    renderWithTheme(<ReachDatePicker {...props} current={0} />);
+    expect(screen.getByRole("button", { name: "arrow-left.svg" })).toBeDisabled();
+  });
+
+  it("must disable the previous button when current is 1 (minimum selectable month)", () => {
+    renderWithTheme(<ReachDatePicker {...props} current={1} />);
+    expect(screen.getByRole("button", { name: "arrow-left.svg" })).toBeDisabled();
+  });
+
+  it("must enable the previous button when current is greater than 1", () => {
+    renderWithTheme(<ReachDatePicker {...props} current={2} />);
+    expect(screen.getByRole("button", { name: "arrow-left.svg" })).not.toBeDisabled();
   });
 });
