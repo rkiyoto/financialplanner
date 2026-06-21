@@ -11,7 +11,16 @@ const props: InputSectionProps = {
   setReachDate: jest.fn(),
 };
 
-Date.now = jest.fn(() => 1633489186687); //05.10.2021
+// getDateFromNow uses new Date(), so we must use fake timers (not Date.now mock)
+// to make date-dependent assertions deterministic.
+beforeAll(() => {
+  jest.useFakeTimers("modern");
+  jest.setSystemTime(new Date(1633489186687)); // October 5, 2021
+});
+
+afterAll(() => {
+  jest.useRealTimers();
+});
 
 describe("<InputSection />", () => {
   it("must render correctly", () => {
